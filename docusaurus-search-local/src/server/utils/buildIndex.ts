@@ -7,6 +7,7 @@ import {
   WrappedIndex,
 } from "../../shared/interfaces";
 import { LANGUAGES_NEED_WORDCUT } from "../../shared/constants";
+import { expandDiacritics } from "../../shared/removeDiacritics";
 
 let pluginInitialized = false;
 let plugin: lunr.Builder.Plugin | undefined;
@@ -17,6 +18,7 @@ export function buildIndex(
     language,
     removeDefaultStopWordFilter,
     removeDefaultStemmer,
+    ignoreDiacritics,
     zhUserDict,
     zhUserDictPath,
   }: ProcessedPluginOptions
@@ -44,6 +46,10 @@ export function buildIndex(
     }
     if (language.length > 1) {
       require("lunr-languages/lunr.multi")(lunr);
+    }
+
+    if (ignoreDiacritics) {
+      lunr.Pipeline.registerFunction(expandDiacritics, "expandDiacritics");
     }
 
     if (language.length > 1) {
@@ -81,6 +87,22 @@ export function buildIndex(
 
         if (removeDefaultStemmer) {
           this.pipeline.remove(lunr.stemmer);
+        }
+
+        // Index each word with diacritics both as written and without them,
+        // so that it can be found by queries typed without diacritics.
+        // It runs first, so the copy goes through the whole pipeline too.
+        // Only the indexing pipeline is changed: the queries without
+        // diacritics are added by the search worker (see `smartQueries`).
+        if (ignoreDiacritics) {
+          const [firstFn] = (
+            this.pipeline as unknown as { _stack: lunr.PipelineFunction[] }
+          )._stack;
+          if (firstFn) {
+            this.pipeline.before(firstFn, expandDiacritics);
+          } else {
+            this.pipeline.add(expandDiacritics);
+          }
         }
 
         // Override tokenizer when language `zh` is enabled.

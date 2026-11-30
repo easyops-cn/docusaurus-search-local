@@ -4,6 +4,7 @@ import {
   __setLanguage,
   __setRemoveDefaultStopWordFilter,
   __setFuzzyMatchingDistance,
+  __setIgnoreDiacritics,
 } from "./proxiedGeneratedConstants";
 import { SmartQuery } from "../../shared/interfaces";
 
@@ -339,6 +340,117 @@ describe("smartQueries with fuzzy matching distance 2", () => {
         {
           tokens: ["a", "hello"],
           keyword: "+a +hello*~2",
+        },
+      ],
+    ],
+  ])("smartQueries(%j, zhDictionary) should work", (tokens, queries) => {
+    expect(smartQueries(tokens, zhDictionary).map(transformQuery)).toEqual(
+      queries
+    );
+  });
+});
+
+describe("smartQueries with ignoreDiacritics", () => {
+  beforeEach(() => {
+    __setLanguage(["en"]);
+    __setRemoveDefaultStopWordFilter([]);
+    __setFuzzyMatchingDistance(0);
+    __setIgnoreDiacritics(true);
+  });
+
+  afterEach(() => {
+    __setIgnoreDiacritics(false);
+  });
+
+  test.each<[string[], TestQuery[]]>([
+    [
+      ["código"],
+      [
+        {
+          tokens: ["código"],
+          keyword: "+código",
+        },
+        {
+          tokens: ["código"],
+          keyword: "+código*",
+        },
+        {
+          tokens: ["codigo"],
+          keyword: "+codigo",
+        },
+        {
+          tokens: ["codigo"],
+          keyword: "+codigo*",
+        },
+      ],
+    ],
+    [
+      ["codigo"],
+      [
+        {
+          tokens: ["codigo"],
+          keyword: "+codigo",
+        },
+        {
+          tokens: ["codigo"],
+          keyword: "+codigo*",
+        },
+      ],
+    ],
+    [
+      ["recuperação", "plano"],
+      [
+        {
+          tokens: ["recuperação", "plano"],
+          keyword: "+recuperação +plano",
+        },
+        {
+          tokens: ["recuperação", "plano"],
+          keyword: "+recuperação +plano*",
+        },
+        {
+          tokens: ["recuperacao", "plano"],
+          keyword: "+recuperacao +plano",
+        },
+        {
+          tokens: ["recuperacao", "plano"],
+          keyword: "+recuperacao +plano*",
+        },
+      ],
+    ],
+    // A token of diacritics only is not emptied, since an empty token
+    // with wildcards would match every word.
+    [
+      ["́"],
+      [
+        {
+          tokens: ["́"],
+          keyword: "+́",
+        },
+        {
+          tokens: ["́"],
+          keyword: "+́*",
+        },
+      ],
+    ],
+    [
+      ["código", "́"],
+      [
+        {
+          tokens: ["código", "́"],
+          keyword: "+código +́",
+        },
+        {
+          tokens: ["código", "́"],
+          keyword: "+código +́*",
+        },
+        {
+          tokens: ["codigo", "́"],
+          keyword: "+codigo +́",
+        },
+        {
+          tokens: ["codigo", "́"],
+          keyword: "+codigo +́*",
         },
       ],
     ],

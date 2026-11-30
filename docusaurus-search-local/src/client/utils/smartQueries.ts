@@ -5,7 +5,9 @@ import {
   language,
   removeDefaultStopWordFilter,
   fuzzyMatchingDistance,
+  ignoreDiacritics,
 } from "./proxiedGeneratedConstants";
+import { removeDiacritics } from "../../shared/removeDiacritics";
 
 /**
  * Get all possible queries for a list of tokens consists of words mixed English and Chinese,
@@ -17,6 +19,35 @@ import {
  * @returns A smart query list.
  */
 export function smartQueries(
+  tokens: string[],
+  zhDictionary: string[]
+): SmartQuery[] {
+  const queries = smartQueriesOfTokens(tokens, zhDictionary);
+
+  if (!ignoreDiacritics) {
+    return queries;
+  }
+
+  // Words with diacritics are also indexed without them,
+  // so append queries with the tokens without diacritics,
+  // to match the words written with different (or no) diacritics.
+  // The original queries come first, since they keep the stemming
+  // of the words as typed.
+  // A token of diacritics only is kept as is, since an empty token
+  // would match every word.
+  const tokensWithoutDiacritics = tokens.map(
+    (token) => removeDiacritics(token) || token
+  );
+  if (tokensWithoutDiacritics.every((token, i) => token === tokens[i])) {
+    return queries;
+  }
+
+  return queries.concat(
+    smartQueriesOfTokens(tokensWithoutDiacritics, zhDictionary)
+  );
+}
+
+function smartQueriesOfTokens(
   tokens: string[],
   zhDictionary: string[]
 ): SmartQuery[] {

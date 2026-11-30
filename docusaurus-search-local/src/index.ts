@@ -89,6 +89,18 @@ export interface PluginOptions {
   removeDefaultStemmer?: boolean;
 
   /**
+   * Whether to ignore diacritics (accents) when searching.
+   * E.g., searching for "recuperacao" or "codigo" will match "recuperação" or "código",
+   * and vice versa.
+   *
+   * Words with diacritics are indexed both as written and without diacritics,
+   * so the search index will be a bit larger.
+   *
+   * @default false
+   */
+  ignoreDiacritics?: boolean;
+
+  /**
    * Highlight search terms on target page.
    *
    * @default false

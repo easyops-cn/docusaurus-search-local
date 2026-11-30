@@ -3,6 +3,7 @@ import { SuggestionTemplate } from "./SuggestionTemplate";
 
 jest.mock("./icons");
 jest.mock("../../utils/proxiedGenerated");
+jest.mock("../../utils/proxiedGeneratedConstants");
 
 describe("SuggestionTemplate", () => {
   test("page title", () => {

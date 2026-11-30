@@ -33,6 +33,7 @@ const schema = Joi.object<PluginOptions>({
     .try(Joi.boolean(), Joi.array().items(Joi.string()))
     .default([]),
   removeDefaultStemmer: Joi.boolean().default(false),
+  ignoreDiacritics: Joi.boolean().default(false),
   highlightSearchTermsOnTargetPage: Joi.boolean().default(false),
   searchResultLimits: Joi.number().default(8),
   searchResultContextMaxLength: Joi.number().default(50),

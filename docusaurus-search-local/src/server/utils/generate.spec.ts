@@ -268,6 +268,27 @@ describe("generate", () => {
     );
   });
 
+  test.each<[boolean | undefined, string]>([
+    [true, "export const ignoreDiacritics = true;"],
+    [undefined, "export const ignoreDiacritics = false;"],
+  ])("ignoreDiacritics: %j", (ignoreDiacritics, expected) => {
+    generate(
+      {
+        language: ["pt"],
+        removeDefaultStopWordFilter: false,
+        searchResultLimits: 8,
+        searchResultContextMaxLength: 50,
+        ignoreDiacritics,
+      } as ProcessedPluginOptions,
+      "/tmp"
+    );
+
+    expect(mockWriteFileSync).toBeCalledWith(
+      expect.toMatchPath("/tmp/generated-constants.js"),
+      expect.stringContaining(expected)
+    );
+  });
+
   test("askAi not configured", () => {
     generate(
       {
