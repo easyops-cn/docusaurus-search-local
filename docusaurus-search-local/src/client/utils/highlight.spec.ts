@@ -57,6 +57,27 @@ describe("highlight with ignoreDiacritics", () => {
       "<mark>Política</mark> de <mark>instalação</mark>",
     ],
     ["Instalação", ["politica"], false, "Instalação"],
+    // Decomposed diacritics.
+    ["Co\u0301digo", ["codigo"], false, "<mark>Co\u0301digo</mark>"],
+    ["O codigo-fonte", ["co\u0301digo"], false, "O <mark>codigo</mark>-fonte"],
+    // Precomposed and decomposed diacritics in the same text.
+    [
+      "Recuperação do co\u0301digo",
+      ["recuperacao", "codigo"],
+      false,
+      "<mark>Recuperação</mark> do <mark>co\u0301digo</mark>",
+    ],
+    [
+      "Instalac\u0327a\u0303o e recuperação",
+      ["recuperacao", "instalacao"],
+      false,
+      "<mark>Instalac\u0327a\u0303o</mark> e <mark>recuperação</mark>",
+    ],
+    // Marks which are not diacritics are kept.
+    ["हिन्दी", ["हिन्दी"], false, "<mark>हिन्दी</mark>"],
+    ["हिन्दी", ["हिन"], false, "<mark>हिन</mark>्दी"],
+    // A token of marks only matches nothing.
+    ["Co\u0301digo", ["\u0301"], false, "Co\u0301digo"],
   ])(
     "highlight('%s', %j) should return '%s'",
     (text, tokens, matched, result) => {

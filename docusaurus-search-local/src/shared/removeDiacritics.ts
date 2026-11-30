@@ -25,22 +25,34 @@ export function removeDiacritics(text: string): string {
 
 /**
  * Remove diacritics from a text, character by character,
- * so that the result has the same length as the original text.
+ * and map each position of the result back to the original text.
  *
- * Characters which would change their length are kept as is.
- * This is useful when positions need to be mapped back to the original text.
+ * Both precomposed (E.g. `é`) and decomposed (E.g. `e` + U+0301) diacritics
+ * are removed. `offsets[i]` is the position in the original text of the
+ * character which produced `text[i]`, and `offsets[text.length]` is the
+ * length of the original text.
  *
  * @param text - Text to be processed.
  *
- * @returns The text without diacritics, in the same length.
+ * @returns The text without diacritics, and its offsets in the original text.
  */
-export function removeDiacriticsKeepingLength(text: string): string {
-  return Array.from(text)
-    .map((char) => {
-      const folded = removeDiacritics(char);
-      return folded.length === char.length ? folded : char;
-    })
-    .join("");
+export function removeDiacriticsWithOffsets(text: string): {
+  text: string;
+  offsets: number[];
+} {
+  let folded = "";
+  const offsets: number[] = [];
+  let offset = 0;
+  for (const char of Array.from(text)) {
+    const foldedChar = removeDiacritics(char);
+    for (let i = 0; i < foldedChar.length; i++) {
+      offsets.push(offset);
+    }
+    folded += foldedChar;
+    offset += char.length;
+  }
+  offsets.push(offset);
+  return { text: folded, offsets };
 }
 
 /**
