@@ -103,6 +103,13 @@ export interface PluginOptions {
   searchResultLimits?: number;
 
   /**
+   * Limit the search results on the search page.
+   *
+   * @default 100
+   */
+  searchPageResultLimits?: number;
+
+  /**
    * Set the max length of characters of each search result to show.
    *
    * @default 50

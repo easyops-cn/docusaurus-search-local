@@ -22,6 +22,7 @@ import { concatDocumentPath } from "../../utils/concatDocumentPath";
 import {
   Mark,
   searchContextByPaths,
+  searchPageResultLimits,
   useAllContextsWithNoSearchContext,
 } from "../../utils/proxiedGenerated";
 
@@ -84,7 +85,7 @@ function SearchPageContent(): React.ReactElement {
           versionUrl,
           searchContext,
           searchQuery,
-          100
+          searchPageResultLimits
         );
         setSearchResults(results);
       })();

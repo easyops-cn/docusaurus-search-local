@@ -21,6 +21,7 @@ describe("generate", () => {
         "export const removeDefaultStemmer = false;",
         "export const Mark = null;",
         "export const searchResultContextMaxLength = 50;",
+        "export const searchPageResultLimits = 100;",
         "export const explicitSearchResultPath = false;",
         "export const searchBarShortcut = true;",
         "export const searchBarShortcutHint = true;",
@@ -40,6 +41,7 @@ describe("generate", () => {
         "export const removeDefaultStemmer = false;",
         "export const Mark = null;",
         "export const searchResultContextMaxLength = 50;",
+        "export const searchPageResultLimits = 100;",
         "export const explicitSearchResultPath = false;",
         "export const searchBarShortcut = true;",
         "export const searchBarShortcutHint = true;",
@@ -59,6 +61,7 @@ describe("generate", () => {
         "export const removeDefaultStemmer = false;",
         "export const Mark = null;",
         "export const searchResultContextMaxLength = 50;",
+        "export const searchPageResultLimits = 100;",
         "export const explicitSearchResultPath = false;",
         "export const searchBarShortcut = true;",
         "export const searchBarShortcutHint = true;",
@@ -78,6 +81,7 @@ describe("generate", () => {
         "export const removeDefaultStemmer = false;",
         "export const Mark = null;",
         "export const searchResultContextMaxLength = 50;",
+        "export const searchPageResultLimits = 100;",
         "export const explicitSearchResultPath = false;",
         "export const searchBarShortcut = true;",
         "export const searchBarShortcutHint = true;",
@@ -97,6 +101,7 @@ describe("generate", () => {
         "export const removeDefaultStemmer = false;",
         "export const Mark = null;",
         "export const searchResultContextMaxLength = 50;",
+        "export const searchPageResultLimits = 100;",
         "export const explicitSearchResultPath = false;",
         "export const searchBarShortcut = true;",
         "export const searchBarShortcutHint = true;",
@@ -116,6 +121,7 @@ describe("generate", () => {
         "export const removeDefaultStemmer = false;",
         "export const Mark = null;",
         "export const searchResultContextMaxLength = 50;",
+        "export const searchPageResultLimits = 100;",
         "export const explicitSearchResultPath = false;",
         "export const searchBarShortcut = true;",
         "export const searchBarShortcutHint = true;",
@@ -136,6 +142,7 @@ describe("generate", () => {
         removeDefaultStopWordFilter: false,
         removeDefaultStemmer: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         searchResultContextMaxLength: 50,
         explicitSearchResultPath: false,
         searchBarShortcut: true,
@@ -154,6 +161,26 @@ describe("generate", () => {
       "\n"
     );
     expect(calledContents).toEqual(contents);
+  });
+
+  test("searchPageResultLimits", () => {
+    generate(
+      {
+        language: ["en"],
+        removeDefaultStopWordFilter: false,
+        removeDefaultStemmer: false,
+        searchResultLimits: 8,
+        searchPageResultLimits: 500,
+        searchResultContextMaxLength: 50,
+        explicitSearchResultPath: false,
+      } as ProcessedPluginOptions,
+      "/tmp"
+    );
+
+    expect(mockWriteFileSync).toBeCalledWith(
+      expect.toMatchPath("/tmp/generated.js"),
+      expect.stringContaining("export const searchPageResultLimits = 500;")
+    );
   });
 
   test("highlightSearchTermsOnTargetPage", () => {

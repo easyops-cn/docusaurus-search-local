@@ -31,6 +31,7 @@ declare module "*/generated.js" {
     unmark: () => void;
   }
   export const searchResultContextMaxLength: number;
+  export const searchPageResultLimits: number;
   export const explicitSearchResultPath: boolean;
   export const searchBarShortcut: boolean;
   export const searchBarShortcutHint: boolean;
