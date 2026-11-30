@@ -11,6 +11,7 @@ export function generate(config: ProcessedPluginOptions, dir: string): string {
     removeDefaultStemmer,
     highlightSearchTermsOnTargetPage,
     searchResultLimits,
+    searchPageResultLimits,
     searchResultContextMaxLength,
     explicitSearchResultPath,
     searchBarShortcut,
@@ -55,6 +56,11 @@ export function generate(config: ProcessedPluginOptions, dir: string): string {
   contents.push(
     `export const searchResultContextMaxLength = ${JSON.stringify(
       searchResultContextMaxLength
+    )};`
+  );
+  contents.push(
+    `export const searchPageResultLimits = ${JSON.stringify(
+      searchPageResultLimits
     )};`
   );
   contents.push(

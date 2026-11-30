@@ -49,6 +49,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 50,
         ignoreFiles: [],
@@ -79,6 +80,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 50,
         ignoreFiles: "file1",
@@ -109,6 +111,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 50,
         ignoreFiles: [/__meta__$/, "file1"],
@@ -139,6 +142,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 50,
         ignoreFiles: [],
@@ -160,6 +164,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: true,
         searchResultLimits: 5,
+        searchPageResultLimits: 200,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 30,
         searchBarShortcut: false,
@@ -182,6 +187,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: true,
         searchResultLimits: 5,
+        searchPageResultLimits: 200,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 30,
         ignoreFiles: [],
@@ -217,6 +223,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 50,
         ignoreFiles: [],
@@ -257,6 +264,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 50,
         ignoreFiles: [],
@@ -298,6 +306,7 @@ describe("validateOptions", () => {
         useAllContextsWithNoSearchContext: true,
         highlightSearchTermsOnTargetPage: false,
         searchResultLimits: 8,
+        searchPageResultLimits: 100,
         explicitSearchResultPath: false,
         searchResultContextMaxLength: 50,
         ignoreFiles: [],
@@ -326,6 +335,20 @@ describe("validateOptions", () => {
       });
     }).toThrow();
   });
+
+  test.each([0, -1, 1.5])(
+    "should throw error if searchPageResultLimits is %j",
+    (searchPageResultLimits) => {
+      expect(() => {
+        validateOptions({
+          options: {
+            searchPageResultLimits,
+          } as unknown as PluginOptions,
+          validate,
+        });
+      }).toThrow();
+    }
+  );
 
   test("should work with custom searchBarShortcutKeymap", () => {
     expect(validateOptions({ 
