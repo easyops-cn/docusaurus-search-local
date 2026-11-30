@@ -2,6 +2,7 @@ import { MetadataPosition, HighlightChunk } from "../../shared/interfaces";
 import { highlightStemmed, splitIntoChunks } from "./highlightStemmed";
 
 jest.mock("./proxiedGenerated");
+jest.mock("./proxiedGeneratedConstants");
 
 describe("highlightStemmed", () => {
   test.each<[string, MetadataPosition[], string[], number | undefined, string]>(

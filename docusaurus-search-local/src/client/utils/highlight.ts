@@ -1,4 +1,13 @@
 import { escapeHtml } from "./escapeHtml";
+import { ignoreDiacritics } from "./proxiedGeneratedConstants";
+import { removeDiacriticsKeepingLength } from "../../shared/removeDiacritics";
+
+function normalizeForMatching(text: string): string {
+  const lowerCased = text.toLowerCase();
+  return ignoreDiacritics
+    ? removeDiacriticsKeepingLength(lowerCased)
+    : lowerCased;
+}
 
 /**
  * Highlight specified tokens in text content.
@@ -15,9 +24,10 @@ export function highlight(
   forceMatched?: boolean
 ): string {
   const html: string[] = [];
+  const normalizedContent = normalizeForMatching(content);
 
   for (const token of tokens) {
-    const index = content.toLowerCase().indexOf(token);
+    const index = normalizedContent.indexOf(normalizeForMatching(token));
     if (index >= 0) {
       if (index > 0) {
         html.push(highlight(content.substr(0, index), tokens));

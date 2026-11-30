@@ -45,6 +45,7 @@ describe("validateOptions", () => {
         language: ["en"],
         removeDefaultStopWordFilter: [],
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: false,
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
@@ -75,6 +76,7 @@ describe("validateOptions", () => {
         language: ["en"],
         removeDefaultStopWordFilter: [],
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: false,
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
@@ -105,6 +107,7 @@ describe("validateOptions", () => {
         language: ["en"],
         removeDefaultStopWordFilter: [],
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: false,
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
@@ -135,6 +138,7 @@ describe("validateOptions", () => {
         language: ["en", "zh"],
         removeDefaultStopWordFilter: [],
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: false,
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
@@ -178,6 +182,7 @@ describe("validateOptions", () => {
         language: "en",
         removeDefaultStopWordFilter: [],
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: false,
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: true,
@@ -213,6 +218,7 @@ describe("validateOptions", () => {
         language: ["en"],
         removeDefaultStopWordFilter: [],
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: false,
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
@@ -253,6 +259,7 @@ describe("validateOptions", () => {
         language: ["en"],
         removeDefaultStopWordFilter: true,
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: true,
         useAllContextsWithNoSearchContext: false,
         highlightSearchTermsOnTargetPage: false,
@@ -294,6 +301,7 @@ describe("validateOptions", () => {
         language: ["en"],
         removeDefaultStopWordFilter: ["en", "zh"],
         removeDefaultStemmer: false,
+        ignoreDiacritics: false,
         hideSearchBarWithNoSearchContext: false,
         useAllContextsWithNoSearchContext: true,
         highlightSearchTermsOnTargetPage: false,
@@ -328,22 +336,30 @@ describe("validateOptions", () => {
   });
 
   test("should work with custom searchBarShortcutKeymap", () => {
-    expect(validateOptions({ 
-      options: { 
-        searchBarShortcutKeymap: "s" 
-      }, 
-      validate 
-    })).toEqual(expect.objectContaining({
-      searchBarShortcutKeymap: "s",
-    }));
+    expect(
+      validateOptions({
+        options: {
+          searchBarShortcutKeymap: "s",
+        },
+        validate,
+      })
+    ).toEqual(
+      expect.objectContaining({
+        searchBarShortcutKeymap: "s",
+      })
+    );
 
-    expect(validateOptions({ 
-      options: { 
-        searchBarShortcutKeymap: "ctrl+shift+f" 
-      }, 
-      validate 
-    })).toEqual(expect.objectContaining({
-      searchBarShortcutKeymap: "ctrl+shift+f",
-    }));
+    expect(
+      validateOptions({
+        options: {
+          searchBarShortcutKeymap: "ctrl+shift+f",
+        },
+        validate,
+      })
+    ).toEqual(
+      expect.objectContaining({
+        searchBarShortcutKeymap: "ctrl+shift+f",
+      })
+    );
   });
 });

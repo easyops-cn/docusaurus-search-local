@@ -1,4 +1,7 @@
 import { highlight } from "./highlight";
+import { __setIgnoreDiacritics } from "./proxiedGeneratedConstants";
+
+jest.mock("./proxiedGeneratedConstants");
 
 describe("highlight", () => {
   test.each<[string, string[], boolean, string]>([
@@ -28,4 +31,44 @@ describe("highlight", () => {
       expect(highlight(text, tokens, matched)).toEqual(result);
     }
   );
+});
+
+describe("highlight with ignoreDiacritics", () => {
+  beforeEach(() => {
+    __setIgnoreDiacritics(true);
+  });
+
+  afterEach(() => {
+    __setIgnoreDiacritics(false);
+  });
+
+  test.each<[string, string[], boolean, string]>([
+    [
+      "Plano de Recuperação",
+      ["recuperacao"],
+      false,
+      "Plano de <mark>Recuperação</mark>",
+    ],
+    ["O codigo-fonte", ["código"], false, "O <mark>codigo</mark>-fonte"],
+    [
+      "Política de instalação",
+      ["instalacao", "politica"],
+      false,
+      "<mark>Política</mark> de <mark>instalação</mark>",
+    ],
+    ["Instalação", ["politica"], false, "Instalação"],
+  ])(
+    "highlight('%s', %j) should return '%s'",
+    (text, tokens, matched, result) => {
+      expect(highlight(text, tokens, matched)).toEqual(result);
+    }
+  );
+});
+
+describe("highlight without ignoreDiacritics", () => {
+  test("should not match words with different diacritics", () => {
+    expect(highlight("Plano de Recuperação", ["recuperacao"])).toEqual(
+      "Plano de Recuperação"
+    );
+  });
 });

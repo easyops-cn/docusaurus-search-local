@@ -159,4 +159,91 @@ describe("buildIndex", () => {
       }),
     ]);
   });
+  describe("ignoreDiacritics", () => {
+    const documents: Partial<SearchDocument>[][] = [
+      [
+        {
+          i: 1,
+          t: "Plano de recuperação",
+        },
+        {
+          i: 2,
+          t: "O código e a instalação",
+        },
+        {
+          i: 3,
+          t: "Recuperacao sem acento",
+        },
+      ],
+    ];
+
+    test('should match words without diacritics for ["pt"]', () => {
+      const wrappedIndexes = buildIndex(
+        documents as SearchDocument[][],
+        {
+          language: ["pt"],
+          removeDefaultStopWordFilter: [] as string[],
+          removeDefaultStemmer: false,
+          ignoreDiacritics: true,
+        } as ProcessedPluginOptions
+      );
+      const { index } = wrappedIndexes[0];
+      const refs = (query: string) =>
+        index
+          .search(query)
+          .map((result) => result.ref)
+          .sort();
+
+      expect(refs("recuperacao")).toEqual(["1", "3"]);
+      // Only the indexing pipeline is changed, so words written without
+      // diacritics are matched by the extra queries of `smartQueries`.
+      expect(refs("recuperação")).toEqual(["1"]);
+      expect(refs("codigo")).toEqual(["2"]);
+      expect(refs("código")).toEqual(["2"]);
+      expect(refs("instalacao")).toEqual(["2"]);
+
+      // The copy without diacritics keeps the position of the original word.
+      const [result] = index.search("codigo");
+      expect(Object.values(result.matchData.metadata)).toEqual([
+        {
+          t: {
+            position: [[2, 6]],
+          },
+        },
+      ]);
+    });
+
+    test('should not match words without diacritics by default for ["pt"]', () => {
+      const wrappedIndexes = buildIndex(
+        documents as SearchDocument[][],
+        {
+          language: ["pt"],
+          removeDefaultStopWordFilter: [] as string[],
+          removeDefaultStemmer: false,
+        } as ProcessedPluginOptions
+      );
+      const { index } = wrappedIndexes[0];
+
+      expect(index.search("recuperacao").map((result) => result.ref)).toEqual([
+        "3",
+      ]);
+      expect(index.search("instalacao")).toEqual([]);
+    });
+
+    test('should match words without diacritics for ["en"]', () => {
+      const wrappedIndexes = buildIndex(
+        [[{ i: 1, t: "Café and naïve résumé" } as SearchDocument]],
+        {
+          language: ["en"],
+          removeDefaultStopWordFilter: [] as string[],
+          removeDefaultStemmer: false,
+          ignoreDiacritics: true,
+        } as ProcessedPluginOptions
+      );
+      const { index } = wrappedIndexes[0];
+
+      expect(index.search("cafe").map((result) => result.ref)).toEqual(["1"]);
+      expect(index.search("resume").map((result) => result.ref)).toEqual(["1"]);
+    });
+  });
 });
