@@ -23,36 +23,81 @@ export function removeDiacritics(text: string): string {
     .normalize("NFC");
 }
 
+export interface FoldedText {
+  /** The text in lower case and without diacritics. */
+  text: string;
+  /**
+   * `starts[i]` and `ends[i]` are the start and the end, in the original
+   * text, of the character which produced `text[i]`.
+   */
+  starts: number[];
+  ends: number[];
+}
+
 /**
- * Remove diacritics from a text, character by character,
+ * Lower-case a text and remove its diacritics, character by character,
  * and map each position of the result back to the original text.
  *
- * Both precomposed (E.g. `é`) and decomposed (E.g. `e` + U+0301) diacritics
- * are removed. `offsets[i]` is the position in the original text of the
- * character which produced `text[i]`, and `offsets[text.length]` is the
- * length of the original text.
+ * Both steps may change the length of a character: E.g. `İ` (U+0130) is
+ * lower-cased to `i` + U+0307, a decomposed `o` + U+0301 is folded to `o`,
+ * and a letter which is not composed back after NFD (E.g. U+0958) is kept
+ * as two code units. So each code unit of the result is mapped to the whole
+ * character of the original text which produced it, including the removed
+ * diacritics which follow that character.
  *
  * @param text - Text to be processed.
  *
- * @returns The text without diacritics, and its offsets in the original text.
+ * @returns The folded text, and its positions in the original text.
  */
-export function removeDiacriticsWithOffsets(text: string): {
-  text: string;
-  offsets: number[];
-} {
+export function foldWithOffsets(text: string): FoldedText {
+  const chars = Array.from(text);
+  const lowerChars = chars.map((char) => char.toLowerCase());
+
+  // Lower-case the whole text, which handles the final sigma (`Σ` -> `ς`).
+  // The lower case of a character changes with its neighbours only for the
+  // final sigma, which keeps the length, so the whole lower-cased text can be
+  // cut at the lengths of the characters lower-cased apart. If it can not,
+  // the characters lower-cased apart are used.
+  const lowerCased = text.toLowerCase();
+  const lowerCasedLength = lowerChars.reduce(
+    (length, char) => length + char.length,
+    0
+  );
+  if (lowerCasedLength === lowerCased.length) {
+    let cursor = 0;
+    for (let i = 0; i < lowerChars.length; i++) {
+      const length = lowerChars[i].length;
+      lowerChars[i] = lowerCased.substring(cursor, cursor + length);
+      cursor += length;
+    }
+  }
+
   let folded = "";
-  const offsets: number[] = [];
+  const starts: number[] = [];
+  const ends: number[] = [];
   let offset = 0;
-  for (const char of Array.from(text)) {
-    const foldedChar = removeDiacritics(char);
-    for (let i = 0; i < foldedChar.length; i++) {
-      offsets.push(offset);
+  // How many code units the last kept character produced.
+  let lastLength = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const foldedChar = removeDiacritics(lowerChars[i]);
+    const end = offset + chars[i].length;
+    if (foldedChar.length > 0) {
+      for (let j = 0; j < foldedChar.length; j++) {
+        starts.push(offset);
+        ends.push(end);
+      }
+      lastLength = foldedChar.length;
+    } else {
+      // A removed diacritic (E.g. a standalone U+0301) belongs to the
+      // character before it, so that a match does not split them.
+      for (let j = ends.length - lastLength; j < ends.length; j++) {
+        ends[j] = end;
+      }
     }
     folded += foldedChar;
-    offset += char.length;
+    offset = end;
   }
-  offsets.push(offset);
-  return { text: folded, offsets };
+  return { text: folded, starts, ends };
 }
 
 /**
@@ -62,6 +107,9 @@ export function removeDiacriticsWithOffsets(text: string): {
  * Keeping the original token preserves the stemming of the original word,
  * since stemmers of some languages rely on accented suffixes.
  *
+ * A token of diacritics only (E.g. a standalone U+0301) has no copy,
+ * since an empty copy would be an empty term in the index.
+ *
  * @param token - The token to be processed.
  *
  * @returns The token, or the token and its copy without diacritics.
@@ -69,7 +117,7 @@ export function removeDiacriticsWithOffsets(text: string): {
 export function expandDiacritics(token: lunr.Token): lunr.Token | lunr.Token[] {
   const str = token.toString();
   const folded = removeDiacritics(str);
-  if (folded === str) {
+  if (folded === str || folded === "") {
     return token;
   }
   return [token, token.clone(() => folded)];

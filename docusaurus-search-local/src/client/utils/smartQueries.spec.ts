@@ -418,6 +418,42 @@ describe("smartQueries with ignoreDiacritics", () => {
         },
       ],
     ],
+    // A token of diacritics only is not emptied, since an empty token
+    // with wildcards would match every word.
+    [
+      ["́"],
+      [
+        {
+          tokens: ["́"],
+          keyword: "+́",
+        },
+        {
+          tokens: ["́"],
+          keyword: "+́*",
+        },
+      ],
+    ],
+    [
+      ["código", "́"],
+      [
+        {
+          tokens: ["código", "́"],
+          keyword: "+código +́",
+        },
+        {
+          tokens: ["código", "́"],
+          keyword: "+código +́*",
+        },
+        {
+          tokens: ["codigo", "́"],
+          keyword: "+codigo +́",
+        },
+        {
+          tokens: ["codigo", "́"],
+          keyword: "+codigo +́*",
+        },
+      ],
+    ],
   ])("smartQueries(%j, zhDictionary) should work", (tokens, queries) => {
     expect(smartQueries(tokens, zhDictionary).map(transformQuery)).toEqual(
       queries

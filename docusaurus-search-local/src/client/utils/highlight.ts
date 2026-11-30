@@ -1,20 +1,31 @@
 import { escapeHtml } from "./escapeHtml";
 import { ignoreDiacritics } from "./proxiedGeneratedConstants";
-import { removeDiacriticsWithOffsets } from "../../shared/removeDiacritics";
+import { foldWithOffsets } from "../../shared/removeDiacritics";
 
 /**
- * Lower-case a text, and remove its diacritics if `ignoreDiacritics` is on.
+ * Find a token in a text.
  *
- * `offsets[i]` is the position in the original text of `text[i]`.
+ * @returns The start and the end of the match in the original text.
  */
-function normalizeForMatching(text: string): {
-  text: string;
-  offsets?: number[];
-} {
-  const lowerCased = text.toLowerCase();
-  return ignoreDiacritics
-    ? removeDiacriticsWithOffsets(lowerCased)
-    : { text: lowerCased };
+type Finder = (token: string) => [start: number, end: number] | undefined;
+
+function lowerCaseFinder(content: string): Finder {
+  const lowerCased = content.toLowerCase();
+  return (token) => {
+    const index = lowerCased.indexOf(token);
+    return index >= 0 ? [index, index + token.length] : undefined;
+  };
+}
+
+function withoutDiacriticsFinder(content: string): Finder {
+  const folded = foldWithOffsets(content);
+  return (token) => {
+    const foldedToken = foldWithOffsets(token).text;
+    const index = foldedToken ? folded.text.indexOf(foldedToken) : -1;
+    return index >= 0
+      ? [folded.starts[index], folded.ends[index + foldedToken.length - 1]]
+      : undefined;
+  };
 }
 
 /**
@@ -32,26 +43,36 @@ export function highlight(
   forceMatched?: boolean
 ): string {
   const html: string[] = [];
-  const normalizedContent = normalizeForMatching(content);
+  const find = ignoreDiacritics
+    ? withoutDiacriticsFinder(content)
+    : lowerCaseFinder(content);
 
   for (const token of tokens) {
-    const normalizedToken = normalizeForMatching(token).text;
-    const normalizedIndex = normalizedContent.text.indexOf(normalizedToken);
-    if (normalizedToken && normalizedIndex >= 0) {
-      const { offsets } = normalizedContent;
-      const index = offsets ? offsets[normalizedIndex] : normalizedIndex;
-      const end = offsets
-        ? offsets[normalizedIndex + normalizedToken.length]
-        : normalizedIndex + token.length;
-      if (index > 0) {
-        html.push(highlight(content.substr(0, index), tokens));
-      }
-      html.push(`<mark>${escapeHtml(content.substring(index, end))}</mark>`);
-      if (end < content.length) {
-        html.push(highlight(content.substr(end), tokens));
-      }
-      break;
+    const match = find(token);
+    if (!match) {
+      continue;
     }
+    const index = match[0];
+    const end = Math.min(match[1], content.length);
+    const hasBefore = index > 0;
+    const hasAfter = end < content.length;
+    // Recurse only into parts shorter than the content,
+    // so that the recursion always ends.
+    if (
+      end < index ||
+      (hasBefore && index >= content.length) ||
+      (hasAfter && end <= 0)
+    ) {
+      continue;
+    }
+    if (hasBefore) {
+      html.push(highlight(content.substring(0, index), tokens));
+    }
+    html.push(`<mark>${escapeHtml(content.substring(index, end))}</mark>`);
+    if (hasAfter) {
+      html.push(highlight(content.substring(end), tokens));
+    }
+    break;
   }
 
   if (html.length === 0) {
