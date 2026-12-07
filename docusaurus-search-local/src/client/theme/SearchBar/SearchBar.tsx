@@ -10,10 +10,6 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import useIsBrowser from "@docusaurus/useIsBrowser";
 import { useHistory, useLocation } from "@docusaurus/router";
 import { translate } from "@docusaurus/Translate";
-import {
-  useActivePlugin,
-  useActiveVersion,
-} from "@docusaurus/plugin-content-docs/client";
 
 import { fetchIndexesByWorker, searchByWorker } from "../searchByWorker";
 import { SuggestionTemplate } from "./SuggestionTemplate";
@@ -25,7 +21,6 @@ import {
   searchBarShortcutHint,
   searchBarShortcutKeymap,
   searchBarPosition,
-  docsPluginIdForPreferredVersion,
   searchContextByPaths,
   hideSearchBarWithNoSearchContext,
   useAllContextsWithNoSearchContext,
@@ -77,6 +72,7 @@ const SEARCH_PARAM_HIGHLIGHT = "_highlight";
 interface SearchBarProps {
   isSearchBarExpanded: boolean;
   handleSearchBarToggle?: (expanded: boolean) => void;
+  versionPath?: string;
 }
 
 interface TemplateProps {
@@ -86,6 +82,7 @@ interface TemplateProps {
 
 export default function SearchBar({
   handleSearchBarToggle,
+  versionPath,
 }: SearchBarProps): ReactElement {
   const isBrowser = useIsBrowser();
   const {
@@ -93,16 +90,7 @@ export default function SearchBar({
     i18n: { currentLocale },
   } = useDocusaurusContext();
 
-  // It returns undefined for non-docs pages
-  const activePlugin = useActivePlugin();
-  let versionUrl = baseUrl;
-
-  const activeVersion = useActiveVersion(
-    activePlugin?.pluginId ?? docsPluginIdForPreferredVersion
-  );
-  if (activeVersion && !activeVersion.isLast) {
-    versionUrl = activeVersion.path + "/";
-  }
+  const versionUrl = versionPath === undefined ? baseUrl : versionPath + "/";
 
   const history = useHistory();
   const location = useLocation();
