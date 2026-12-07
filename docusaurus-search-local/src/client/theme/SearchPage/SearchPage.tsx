@@ -136,7 +136,7 @@ function SearchPageContent(): React.ReactElement {
         <title>{pageTitle}</title>
       </Head>
 
-      <div className="container margin-vert--lg">
+      <main className="container margin-vert--lg">
         <h1>{pageTitle}</h1>
 
         <div className="row">
@@ -171,6 +171,11 @@ function SearchPageContent(): React.ReactElement {
                 name="search-context"
                 className={styles.searchContextInput}
                 id="context-selector"
+                aria-label={translate({
+                  id: "theme.SearchPage.searchContext.label",
+                  message: "Search context",
+                  description: "Accessible name for the search context selector",
+                })}
                 value={searchContext}
                 onChange={(e) => updateSearchContext(e.target.value)}
               >
@@ -241,7 +246,7 @@ function SearchPageContent(): React.ReactElement {
               <SearchResultItem key={item.document.i} searchResult={item} />
             ))}
         </section>
-      </div>
+      </main>
     </React.Fragment>
   );
 }
