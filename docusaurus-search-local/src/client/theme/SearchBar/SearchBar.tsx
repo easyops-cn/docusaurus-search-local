@@ -32,7 +32,10 @@ import {
   askAi,
 } from "../../utils/proxiedGenerated";
 import LoadingRing from "../LoadingRing/LoadingRing";
-import { normalizeContextByPath } from "../../utils/normalizeContextByPath";
+import {
+  getSearchContextByPath,
+  normalizeContextByPath,
+} from "../../utils/normalizeContextByPath";
 import { searchResultLimits } from "../../utils/proxiedGeneratedConstants";
 import { parseKeymap, matchesKeymap, getKeymapHints } from "../../utils/keymap";
 import { isMacPlatform } from "../../utils/platform";
@@ -107,7 +110,7 @@ export default function SearchBar({
   const history = useHistory();
   const location = useLocation();
   const searchBarRef = useRef<HTMLInputElement>(null);
-  const indexStateMap = useRef(new Map<string, "loading" | "done">());
+  const indexRequest = useRef<symbol | undefined>(undefined);
   // Should the input be focused after the index is loaded?
   const focusAfterIndexLoaded = useRef(false);
   const [loading, setLoading] = useState(false);
@@ -117,40 +120,15 @@ export default function SearchBar({
   const askAIWidgetRef = useRef<any>(null);
   const [AskAIWidgetComponent, setAskAIWidgetComponent] = useState<any>(null);
 
-  const prevSearchContext = useRef<string>("");
-  const [searchContext, setSearchContext] = useState<string>("");
-  const prevVersionUrl = useRef<string>(baseUrl);
+  const searchContext = Array.isArray(searchContextByPaths)
+    ? getSearchContextByPath(location.pathname, baseUrl, searchContextByPaths)
+    : "";
   useEffect(() => {
-    if (!Array.isArray(searchContextByPaths)) {
-      if (prevVersionUrl.current !== versionUrl) {
-        // Reset index state map once version url is changed.
-        indexStateMap.current.delete("");
-        prevVersionUrl.current = versionUrl;
-      }
-      return;
-    }
-    let nextSearchContext = "";
-    if (location.pathname.startsWith(versionUrl)) {
-      const uri = location.pathname.substring(versionUrl.length);
-      let matchedPath: string | undefined;
-      for (const _path of searchContextByPaths) {
-        const path = typeof _path === "string" ? _path : _path.path;
-        if (uri === path || uri.startsWith(`${path}/`)) {
-          matchedPath = path;
-          break;
-        }
-      }
-      if (matchedPath) {
-        nextSearchContext = matchedPath;
-      }
-    }
-    if (prevSearchContext.current !== nextSearchContext) {
-      // Reset index state map once search context is changed.
-      indexStateMap.current.delete(nextSearchContext);
-      prevSearchContext.current = nextSearchContext;
-    }
-    setSearchContext(nextSearchContext);
-  }, [location.pathname, versionUrl]);
+    setLoading(false);
+    return () => {
+      indexRequest.current = undefined;
+    };
+  }, [searchContext, versionUrl]);
 
   const hidden =
     !!hideSearchBarWithNoSearchContext &&
@@ -158,11 +136,12 @@ export default function SearchBar({
     searchContext === "";
 
   const loadIndex = useCallback(async () => {
-    if (hidden || indexStateMap.current.get(searchContext)) {
+    if (hidden || indexRequest.current) {
       // Do not load the index (again) if its already loaded or in the process of being loaded.
       return;
     }
-    indexStateMap.current.set(searchContext, "loading");
+    const request = Symbol();
+    indexRequest.current = request;
     search.current?.autocomplete.destroy();
     setLoading(true);
 
@@ -171,6 +150,10 @@ export default function SearchBar({
       askAi ? fetchOpenAskAI() : Promise.resolve(null),
       fetchIndexesByWorker(versionUrl, searchContext),
     ]);
+
+    if (indexRequest.current !== request) {
+      return;
+    }
 
     if (openAskAIModule) {
       setAskAIWidgetComponent(() => openAskAIModule.AskAIWidget);
@@ -355,7 +338,6 @@ export default function SearchBar({
         searchBarRef.current?.blur();
       });
 
-    indexStateMap.current.set(searchContext, "done");
     setLoading(false);
 
     if (focusAfterIndexLoaded.current) {
