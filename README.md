@@ -92,7 +92,7 @@ module.exports = {
         // `hashed` is recommended as long-term-cache of index file is possible.
         hashed: true,
 
-        // For Docs using Chinese, it is recomended to set:
+        // For Docs using Chinese, it is recommended to set:
         // language: ["en", "zh"],
 
         // Customize the keyboard shortcut to focus search bar (default is "mod+k"):
