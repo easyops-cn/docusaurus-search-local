@@ -164,6 +164,7 @@ export default function SearchBar({
     }
     indexStateMap.current.set(searchContext, "loading");
     search.current?.autocomplete.destroy();
+    searchBarRef.current?.removeAttribute("aria-controls");
     setLoading(true);
 
     const [autoComplete, openAskAIModule] = await Promise.all([
@@ -181,6 +182,7 @@ export default function SearchBar({
       isEmpty,
     }: TemplateProps): HTMLAnchorElement => {
       const a = document.createElement("a");
+      a.setAttribute("role", "option");
       const params = new URLSearchParams();
 
       params.set("q", query);
@@ -354,6 +356,12 @@ export default function SearchBar({
       .on("autocomplete:closed", () => {
         searchBarRef.current?.blur();
       });
+
+    const input = searchBarRef.current;
+    const listboxId = input?.getAttribute("aria-owns");
+    if (input && listboxId) {
+      input.setAttribute("aria-controls", listboxId);
+    }
 
     indexStateMap.current.set(searchContext, "done");
     setLoading(false);
