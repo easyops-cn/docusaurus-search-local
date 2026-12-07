@@ -87,7 +87,7 @@ html[data-theme="dark"] .searchBar .dropdownMenu {
   color: var(--search-local-hit-color, #444950);
   display: flex;
   flex-direction: row;
-  height: var(--search-local-hit-height, 56px);
+  min-height: var(--search-local-hit-height, 56px);
 }
 
 html[data-theme="dark"] .dropdownMenu .suggestion {
@@ -167,9 +167,7 @@ html[data-theme="dark"] .noResultsIcon {
 
 .hitPath,
 .hitTitle {
-  white-space: nowrap;
-  overflow-x: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .hitAction {
@@ -255,6 +253,8 @@ html[data-theme="dark"] .noResultsIcon {
   top: 50%;
   transform: translate(0, -50%);
   padding: 0;
+  min-width: 24px;
+  min-height: 24px;
   background: none;
   border: none;
   line-height: 1rem;
