@@ -119,4 +119,34 @@ describe("parse", () => {
       } as ProcessedPluginOptions)
     ).toEqual(doc);
   });
+
+  test("indexes nested disclosures under the surrounding section", () => {
+    const html = `
+      <article>
+        <header><h1>FAQ</h1></header>
+        <div class="markdown">
+          <details>
+            <summary><h2>First question</h2></summary>
+            <p>First answer.</p>
+            <details>
+              <summary><h3>Follow-up question</h3></summary>
+              <p>Follow-up answer.</p>
+            </details>
+          </details>
+          <details>
+            <summary>Second question</summary>
+            <p>Second answer.</p>
+          </details>
+        </div>
+      </article>`;
+
+    expect(parse(html, "docs", "", {} as ProcessedPluginOptions)?.sections).toEqual([
+      {
+        title: "FAQ",
+        hash: "",
+        content:
+          "First question First answer. Follow-up question Follow-up answer. Second question Second answer.",
+      },
+    ]);
+  });
 });

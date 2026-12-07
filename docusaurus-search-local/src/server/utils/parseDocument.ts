@@ -2,11 +2,11 @@ import { blogPostContainerID } from "@docusaurus/utils-common";
 import { ParsedDocument, ParsedDocumentSection } from "../../shared/interfaces";
 import { getCondensedText } from "./getCondensedText";
 
-const HEADINGS = "h1, h2, h3";
+const HEADINGS = "h1:not(summary *), h2:not(summary *), h3:not(summary *)";
 // const SUB_HEADINGS = "h2, h3";
 
 export function parseDocument($: cheerio.Root): ParsedDocument {
-  const $pageTitle = $("article h1").first();
+  const $pageTitle = $("article h1:not(summary *)").first();
   const pageTitle = $pageTitle.text();
   const description = $("meta[name='description']").attr("content") || "";
   const keywords = ($("meta[name='keywords']").attr("content") || "").replace(
