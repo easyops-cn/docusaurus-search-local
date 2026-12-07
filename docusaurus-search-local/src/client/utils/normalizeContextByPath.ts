@@ -8,6 +8,24 @@ interface NormalizedItem {
   label: string;
 }
 
+export function getSearchContextByPath(
+  pathname: string,
+  baseUrl: string,
+  contexts: readonly (string | DetailedItem)[]
+): string {
+  if (!pathname.startsWith(baseUrl)) {
+    return "";
+  }
+  const route = pathname.slice(baseUrl.length);
+  for (const context of contexts) {
+    const path = typeof context === "string" ? context : context.path;
+    if (route === path || route.startsWith(`${path}/`)) {
+      return path;
+    }
+  }
+  return "";
+}
+
 export function normalizeContextByPath(
   context: string | DetailedItem,
   currentLocale: string
